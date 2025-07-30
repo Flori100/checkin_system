@@ -8,7 +8,6 @@ use App\Models\LeaveRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use App\Services\LeaveServices\LeaveValidationService;
-use App\Models\HistoryLog;
 
 class StoreLeaveService{
 
@@ -44,14 +43,6 @@ class StoreLeaveService{
     public function applyHRLeave(StoreLeaveRequest $request){
         $leaveReq = $this->storeLeaveRequest($request);
 
-        $log = HistoryLog::create([
-            'user_id' => Auth::user()->id,
-            'action' => 'Approved',
-            'start_date' => $leaveReq->start_date,
-            'end_date' => $leaveReq->end_date,
-            'description' => $leaveReq->reason,
-        ]);
-
-        $this->approveLeaveService->finalizeLeaveApproval($leaveReq, Auth::user(), $log);
+        $this->approveLeaveService->finalizeLeaveApproval($leaveReq, Auth::user());
     }
 }

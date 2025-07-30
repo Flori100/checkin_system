@@ -26,7 +26,7 @@ class LeaveRequestFactory extends Factory
             'user_id' => null,
             'start_date' => $start->format('Y-m-d'),
             'end_date' => $end->format('Y-m-d'),
-            'status' => $this->faker->randomElement([LeaveStatus::Pending->value, LeaveStatus::Accepted->value, LeaveStatus::Rejected->value])
+            'status' => $this->faker->randomElement([LeaveStatus::Pending->value, LeaveStatus::Approved->value, LeaveStatus::Rejected->value])
         ];
     }
 }

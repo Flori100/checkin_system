@@ -8,7 +8,6 @@ use App\Models\LeaveRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
-use App\Models\HistoryLog;
 use App\UserRole;
 use Carbon\CarbonPeriod;
 use App\Services\LeaveServices\LeaveValidationService;
@@ -44,42 +43,32 @@ class ApproveLeaveService{
 
         $this->applyApproval($leaveReq);
 
-        if((
-            $user->role === UserRole::Worker->value &&
-            $leaveReq->manager_approved &&
-            $leaveReq->hr_approved
-            ) || 
-            (
-            $user->role === UserRole::Manager->value &&
-            $leaveReq->hr_approved
-            ) ||
-            (
-            $user->team_id === null && 
-            $leaveReq->hr_approved
-            )
-        ){
-            $log = $this->logInitialApproval($user, $leaveReq);
-        }else{
-            return;
-        }
+        // if((
+        //     $user->role === UserRole::Worker->value &&
+        //     $leaveReq->manager_approved &&
+        //     $leaveReq->hr_approved
+        //     ) || 
+        //     (
+        //     $user->role === UserRole::Manager->value &&
+        //     $leaveReq->hr_approved
+        //     ) ||
+        //     (
+        //     $user->team_id === null && 
+        //     $leaveReq->hr_approved
+        //     )
+        // ){
+        //     $log = $this->logInitialApproval($user, $leaveReq);
+        // }else{
+        //     return;
+        // }
         
         //kontrollojm nese leja eshte pranuar nga menaxheri dhe hr ose vetem nga hr nqs menaxheri ka kerkuar lejen
         if($user->team_id === null && $leaveReq->hr_approved || 
         $leaveReq->hr_approved && $leaveReq->manager_approved && $user->role === UserRole::Worker->value || 
         $user->role === UserRole::Manager->value && $leaveReq->hr_approved)
         {
-            $this->finalizeLeaveApproval($leaveReq, $user, $log);
+            $this->finalizeLeaveApproval($leaveReq, $user);
         }
-    }
-
-    private function logInitialApproval(User $user, LeaveRequest $leaveReq): HistoryLog{
-        return HistoryLog::create([
-            'user_id' => $user->id,
-            'action' => 'Approved',
-            'start_date' => $leaveReq->start_date,
-            'end_date' => $leaveReq->end_date,
-            'description' => $leaveReq->reason,
-        ]);
     }
 
     private function applyApproval(LeaveRequest $leaveReq){
@@ -96,7 +85,7 @@ class ApproveLeaveService{
         }
     }
 
-    public function finalizeLeaveApproval(LeaveRequest $leaveReq, User $user, HistoryLog $log){
+    public function finalizeLeaveApproval(LeaveRequest $leaveReq, User $user){
         $leaveReq->status = LeaveStatus::Approved->value;
         $leaveReq->save();
         
@@ -108,12 +97,6 @@ class ApproveLeaveService{
         $end = Carbon::parse($leaveReq->end_date);
 
         $requestedDays = $this->calculateLeaveDays($start, $end);
-
-        $totalLeave = $user->leave_days_current + $user->leave_days_previous;
-
-        $log->update([
-            'leave_days_left' => $totalLeave - $requestedDays,
-        ]);
 
         if($prev > 0){
             if($requestedDays >= $prev){

@@ -22,11 +22,12 @@ class LoginController extends Controller
         }
 
         Auth::login($user);
-
         
         if($user->role === UserRole::Worker->value || $user->role === UserRole::Manager->value){
-            return view('checkin.index');
-        }else if($user->role === UserRole::HR->value){
+            return redirect()->route('checkin.success');
+        }elseif($user->role === UserRole::Admin->value){
+            return redirect()->route('admin.show');
+        }else{
             return redirect()->route('dashboard.index');
         }
     }

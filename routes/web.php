@@ -8,8 +8,10 @@ use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\GoogleLoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\AdminController;
 
 Route::get('/', function () {
     return view('login.index');
@@ -26,11 +28,20 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
 
-    Route::get('checkin', [CheckinController::class, 'index'])->name('checkin.index');
-    Route::post('checkin', [CheckinController::class, 'store'])->name('checkin.store');
-    Route::get('checkin/success', [CheckinController::class, 'success'])->name('checkin.success');
+    Route::middleware('isNotAdmin')->group(function(){
+        Route::middleware('hasNotCheckedIn')->group(function(){
+            Route::get('checkin', [CheckinController::class, 'index'])->name('checkin.index');
+            Route::post('checkin', [CheckinController::class, 'store'])->name('checkin.store');
+        });
+        
+        Route::middleware('hasCheckedIn')->group(function(){
+            Route::get('checkin/success', [CheckinController::class, 'success'])->name('checkin.success');
+        });
+    });
 
     Route::resource('request-leaves', LeaveController::class);
+    Route::get('/leave-requests/show', [LeaveController::class, 'show'])->name('leave.show');
+    Route::get('/leave-requests/show/search', [LeaveController::class, 'search'])->name('leave.search');
     Route::patch('request-leaves/approve/{id}', [LeaveController::class, 'approve'])->name('leave.approve');
     Route::patch('request-leaves/reject/{id}', [LeaveController::class, 'reject'])->name('leave.reject');
 
@@ -40,7 +51,16 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('teams.members', TeamMemberController::class);
 
-    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+    Route::get('admin/dashboard/manage-users', [AdminController::class, 'show'])->name('admin.show');
+    Route::get('admin/dashboard/manage-users/edit/{id}', [UserController::class, 'edit'])->name('edit.user');
+    Route::post('admin/dashboard/manage-users/edit/{id}', [UserController::class, 'update'])->name('user.update');
+
+    Route::middleware('hr')->group(function(){
+        Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+        Route::get('dashboard/search', [DashboardController::class, 'search'])->name('dashboard.search');
+        Route::get('dashboard/users-not-checked/export', [UserController::class, 'export'])->name('users.not.checked');
+        Route::get('dashboard/checkins/export', [CheckinController::class, 'export'])->name('checkins.export');
+    });
 
     Route::get('send-mail', [EmailController::class, 'leaveEmail'])->name('request.email');
 });

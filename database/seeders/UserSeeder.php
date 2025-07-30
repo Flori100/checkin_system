@@ -15,25 +15,39 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $teams = Team::all();
+        $teamA = Team::where('name', 'Team A')->first();
+        $teamB = Team::where('name', 'Team B')->first();
 
-        foreach($teams as $team){
-            $manager = User::factory()->create([
-                'role' => UserRole::Manager->value,
-                'team_id' => $team->id,
-            ]);
+        User::factory()->count(3)->create([
+            'role' => UserRole::Worker->value,
+             'team_id' => $teamA->id,
+        ]);
 
-            $team->update(['manager_id' => $manager->id]);
+        User::factory()->create([
+            'role' => UserRole::Worker->value,
+            'team_id' => null,
+        ]);
 
-            User::factory()->count(5)->create([
-                'role' => UserRole::Worker->value,
-                'team_id' => $team->id,
-            ]);
-        }
+        $managerA = User::factory()->create([
+            'role' => UserRole::Manager->value,
+            'team_id' => $teamA->id,
+        ]);
 
-        User::factory()->count(2)->create([
-            'role' => UserRole::HR->value,
-            'team_id' => null
+        $teamA->manager_id = $managerA->id;
+        $teamA->save();
+        
+
+        $managerB = User::factory()->create([
+            'role' => UserRole::Manager->value,
+            'team_id' => $teamB->id,
+        ]);
+
+        $teamB->manager_id = $managerB->id;
+        $teamB->save();
+
+         User::factory()->create([
+            'role' => 'hr',
+            'team_id' => null,
         ]);
     }
 }

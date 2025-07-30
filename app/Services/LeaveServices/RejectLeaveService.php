@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Auth;
 use App\UserRole;
 use App\Http\Requests\RejectReasonRequest;
 use App\Models\LeaveRequest;
-use App\Models\HistoryLog;
 
 class RejectLeaveService{
     public function rejectLeave(RejectReasonRequest $request, $id){
@@ -25,35 +24,10 @@ class RejectLeaveService{
                 'rejection_reason' => $request->rejection_reason,
                 'rejected_by_id' => Auth::user()->id,
             ]);
-
-            HistoryLog::create([
-                'user_id' => $user->id,
-                'action' => 'Leave Rejected',
-                'start_date' => $leaveReq->start_date,
-                'end_date' => $leaveReq->end_date,
-                'description' => $leaveReq->reason,
-                'leave_days_left' => $dLeft,
-                'rejected_by_id' => Auth::user()->id,
-                'rejected_by_name' => Auth::user()->name,
-                'rejection_reason' => $request->rejection_reason,
-            ]);
-
         }else{
             $leaveReq->update([
                 'rejection_reason' => $request->rejection_reason,
                 'rejected_by_id' => Auth::user()->id,
-            ]);
-
-            HistoryLog::create([
-                'user_id' => $user->id,
-                'action' => 'Leave Rejected',
-                'start_date' => $leaveReq->start_date,
-                'end_date' => $leaveReq->end_date,
-                'description' => $leaveReq->reason,
-                'leave_days_left' => $dLeft,
-                'rejected_by_id' => Auth::user()->id,
-                'rejected_by_name' => Auth::user()->name,
-                'rejection_reason' => $request->rejection_reason,
             ]);
         }
     }

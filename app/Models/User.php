@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\UserRole;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 
 class User extends Authenticatable
 {
@@ -83,7 +85,9 @@ class User extends Authenticatable
         return $this->hasMany(LeaveRequest::class);
     }
 
-    public function historyLogs(){
-        return $this->hasMany(HistoryLog::class);
+    public function scopeNotCheckedForToday(Builder $query)
+    {
+        $checkedUsers = Checkin::whereDate('created_at', Carbon::today())->pluck('user_id');
+        return $query->whereNotIn('id', $checkedUsers)->select('name', 'email', 'last_login');
     }
 }

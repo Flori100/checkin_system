@@ -12,6 +12,8 @@ use App\Services\LeaveServices\StoreLeaveService;
 use App\Services\LeaveServices\RejectLeaveService;
 use App\Services\LeaveServices\LeaveQueryService;
 use App\Services\LeaveServices\LeaveFormService;
+use App\Models\LeaveRequest;
+use App\LeaveStatus;
 
 class LeaveController extends Controller
 {
@@ -65,9 +67,29 @@ class LeaveController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show()
     {
-        //
+        $leaves = LeaveRequest::where('user_id', Auth::user()->id)
+                            ->filterByStartDate(request()->only('range'))
+                            ->get();
+
+        return view('leave.show', compact('leaves'));
+    }
+
+    public function search(Request $request){
+        $query = LeaveRequest::query()->where('user_id', auth()->id());
+
+        if(request()->filled('starting_date')){
+            $query->where('start_date', '>=', $request->starting_date);
+        }
+
+        if ($request->filled('ending_date')) {
+            $query->whereDate('end_date', '<=', $request->ending_date);
+        }
+
+        $leaves = $query->get();
+
+        return view('leave.show', compact('leaves'));
     }
 
     /**

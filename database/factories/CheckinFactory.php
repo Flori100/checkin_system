@@ -22,8 +22,8 @@ class CheckinFactory extends Factory
         return [
             'user_id' => null,
             'checkin_date' => $datetime->format('Y-m-d'),
-        'checkin_time' => $datetime->format('H:i:s'),
-        'checkout_time' => (clone $datetime)->modify('+'.rand(6, 9).' hours')->format('H:i:s'),
+            'checkin_time' => $datetime->format('H:i:s'),
+            'checkout_time' => (clone $datetime)->modify('+'.rand(6, 9).' hours')->format('H:i:s'),
         ];
     }
 }

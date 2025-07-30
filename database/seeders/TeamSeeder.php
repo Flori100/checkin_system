@@ -13,6 +13,9 @@ class TeamSeeder extends Seeder
      */
     public function run(): void
     {
-        Team::factory()->count(3)->create();
+        Team::create(['name' => 'Team A']);
+        Team::create(['name' => 'Team B']);
+        Team::create(['name' => 'Team C']);
+        Team::create(['name' => 'Team D']);
     }
 }

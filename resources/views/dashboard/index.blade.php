@@ -1,150 +1,228 @@
 <x-app-layout>
-    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
-      <div class="py-12">
-        <div class="py-5">
-          <div class="flex flex-row justify-end gap-3 py-5">
-            <a href="" class="px-4 py-2 font-bold text-white bg-red-700 rounded hover:bg-red-800">
-              <div class="flex gap-2 flex-raw">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                </svg>
-              <span>Export Not Checked Employees for today</span>
-              </div>
+   <!-- Main Content -->
+  <div class="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/20 to-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-            </button>
-            
-            <a class="px-4 py-2 font-bold text-white bg-green-700 rounded hover:bg-green-800" href="">
-              <div class="flex gap-2 flex-raw">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+      <!-- Quick Actions Section -->
+      <div class="card-corporate card-gradient p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <!-- Quick Filters -->
+        <div>
+          <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            Quick Filters
+          </h2>
+          <div class="flex flex-wrap gap-3">
+            @php
+              $filters = [
+                ['label' => 'Yesterday', 'url' => '?yesterday=' . \Carbon\Carbon::yesterday()->toDateString()],
+                ['label' => 'Today', 'url' => '?today=' . \Carbon\Carbon::today()->toDateString()],
+                ['label' => 'This Week', 'url' => '?week=' . \Carbon\Carbon::today()->startOfWeek()->toDateString() . '/' . \Carbon\Carbon::today()->endOfWeek()->toDateString()],
+                ['label' => 'This Month', 'url' => '?month=' . \Carbon\Carbon::today()->startOfMonth()->toDateString() . '/' . \Carbon\Carbon::today()->endOfMonth()->toDateString()],
+              ];
+            @endphp
+            @foreach ($filters as $filter)
+              <a href="{{ $filter['url'] }}"
+                class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-blue-600 bg-blue-50 border border-blue-200 rounded-full hover:bg-blue-100 hover:border-blue-300 transition-all duration-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
-                <span>Export Results</span>
-              </div>
-
+                {{ $filter['label'] }}
               </a>
-
-          
-          </div>
-
-          <div class="grid grid-cols-4 gap-3">
-            <a href="?yesterday={{ Carbon\Carbon::yesterday()->toDateString() }}" class="px-4 py-2 font-bold text-white bg-orange-500 rounded hover:bg-orange-700">
-              Yesterday
-            </a>
-            <a href="?today={{ Carbon\Carbon::today()->toDateString() }}" class="px-4 py-2 font-bold text-white bg-green-500 rounded hover:bg-green-700">
-              Today
-            </a>
-            <a href="?week={{ Carbon\Carbon::today()->startOfWeek()->toDateString() . '/' . Carbon\Carbon::today()->endOfWeek()->toDateString() }}" class="px-4 py-2 font-bold text-white bg-yellow-500 rounded hover:bg-yellow-700">
-              This week
-            </a>
-            <a href="?month={{ Carbon\Carbon::today()->startOfMonth()->toDateString() . '/' . Carbon\Carbon::today()->endOfMonth()->toDateString() }}" class="px-4 py-2 font-bold text-white bg-blue-500 rounded hover:bg-blue-700">
-              This month
-            </a>
-          </div>
-
-          <form action="{{ route('dashboard.index') }}" method="GET">
-            <div class="grid grid-cols-4 gap-3 pt-4">
-              <div>
-                <select id="employee" name="employee" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                  <option disabled selected>Choose an employee</option>
-                  @foreach ($employees as $employee)
-                    <option value="{{ $employee->id }}"
-                    @if (request('employee') == $employee->id)
-                      selected
-                    @endif  
-                    >
-                      {{ $employee->name }}
-                    </option>
-                  @endforeach
-                </select>
-              </div>
-              
-              <div
-                class="relative mb-3"
-                data-te-datepicker-init
-                data-te-inline="true"
-                data-te-input-wrapper-init>
-                <input
-                  type="text"
-                  name="starting_date"
-                  class="peer block min-h-[auto] h-10 w-full rounded border-0 bg-white px-3 py-[0.32rem] leading-[1.6] outline-none transition-all duration-200 ease-linear focus:placeholder:opacity-100 peer-focus:text-primary data-[te-input-state-active]:placeholder:opacity-100 motion-reduce:transition-none dark:text-neutral-200 dark:placeholder:text-neutral-200 dark:peer-focus:text-primary [&:not([data-te-input-placeholder-active])]:placeholder:opacity-0"
-                  placeholder="Select starting date"
-                  value="{{ request('starting_date') ?? '' }}"
-                  />
-                <label
-                  for="floatingInput"
-                  class="pointer-events-none absolute left-3 top-0 mb-0 max-w-[90%] origin-[0_0] truncate pt-[0.37rem] leading-[1.6] text-neutral-500 transition-all duration-200 ease-out peer-focus:-translate-y-[0.9rem] peer-focus:scale-[0.8] peer-focus:text-primary peer-data-[te-input-state-active]:-translate-y-[0.9rem] peer-data-[te-input-state-active]:scale-[0.8] motion-reduce:transition-none dark:text-neutral-200 dark:peer-focus:text-primary"
-                  >Select starting date</label
-                >
-              </div>
-
-              <div
-                class="relative mb-3"
-                data-te-datepicker-init
-                data-te-inline="true"
-                data-te-input-wrapper-init>
-                <input
-                  type="text"
-                  name="ending_date"
-                  class="peer block min-h-[auto] h-10 w-full rounded border-0 bg-white px-3 py-[0.32rem] leading-[1.6] outline-none transition-all duration-200 ease-linear focus:placeholder:opacity-100 peer-focus:text-primary data-[te-input-state-active]:placeholder:opacity-100 motion-reduce:transition-none dark:text-neutral-200 dark:placeholder:text-neutral-200 dark:peer-focus:text-primary [&:not([data-te-input-placeholder-active])]:placeholder:opacity-0"
-                  placeholder="Select ending date" 
-                  value="{{ request('ending_date') ?? '' }}"
-                  />
-                <label
-                  for="floatingInput"
-                  class="pointer-events-none absolute left-3 top-0 mb-0 max-w-[90%] origin-[0_0] truncate pt-[0.37rem] leading-[1.6] text-neutral-500 transition-all duration-200 ease-out peer-focus:-translate-y-[0.9rem] peer-focus:scale-[0.8] peer-focus:text-primary peer-data-[te-input-state-active]:-translate-y-[0.9rem] peer-data-[te-input-state-active]:scale-[0.8] motion-reduce:transition-none dark:text-neutral-200 dark:peer-focus:text-primary"
-                  >Select ending date</label
-                >
-              </div>
-
-              <button class="h-10 px-4 py-2 font-bold text-white bg-green-700 rounded hover:bg-green-900">
-                Advanced Search
-              </button>
-             
-            </div>
-            </form>
-          </div>
-      
-        <div class="mb-3">
-          <div class="relative flex flex-wrap items-stretch w-full mb-4">
-            <input
-              id="datatable-search-input"
-              type="search"
-              class="relative m-0 -mr-0.5 block w-[1px] min-w-0 flex-auto rounded border border-solid border-neutral-300 bg-transparent bg-clip-padding px-3 py-[0.25rem] text-base font-normal leading-[1.6] text-neutral-700 outline-none transition duration-200 ease-in-out focus:z-[3] focus:border-primary focus:text-neutral-700 focus:shadow-[inset_0_0_0_1px_rgb(59,113,202)] focus:outline-none dark:border-neutral-600 dark:text-neutral-200 dark:placeholder:text-neutral-200 dark:focus:border-primary"
-              placeholder="Search"
-              aria-label="Search"
-              aria-describedby="button-addon1" />
+            @endforeach
           </div>
         </div>
-        <div 
-          data-te-datatable-init 
-          data-te-class-color="bg-neutral dark:bg-neutral-800"
-          id="datatable"
-        >
-          <table>
-            <thead>
-              <tr>
-                <th>Full Name</th>
-                <th>Email</th>
-                <th>Checkin Date/Time</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach ($checkins as $checkin)
-                <tr>
-                  <td>
-                    {{ $checkin->user->name }}
-                  </td>
-                  <td>
-                    {{ $checkin->user->email }}
-                  </td>
-                  <td>
-                    {{ Carbon\Carbon::parse($checkin->created_at)->format('d/m/Y H:i:s') }}
-                  </td>
-                </tr>
-              @endforeach
-            </tbody>
-          </table>
+
+
+          <!-- Export Buttons -->
+        <div>
+        <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+          </svg>
+          Export Data
+        </h2>
+        <div class="flex flex-wrap gap-3">
+          <a href="#"
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 border border-blue-600 rounded-full hover:bg-blue-100 hover:border-blue-300 hover:text-blue-500 transition-all duration-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 16.5V18a2.25 2.25 0 002.25 2.25h13.5A2.25 2.25 0 0021 18v-1.5M7.5 12l4.5 4.5m0 0l4.5-4.5m-4.5 4.5V3"></path>
+            </svg>
+            Export Not Checked Today
+          </a>
+          <a href="#"
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-50 border border-gray-400 rounded-full hover:bg-blue-100 hover:border-blue-300 transition-all duration-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 16.5V18a2.25 2.25 0 002.25 2.25h13.5A2.25 2.25 0 0021 18v-1.5M7.5 12l4.5 4.5m0 0l4.5-4.5m-4.5 4.5V3"></path>
+            </svg>
+            Export All
+          </a>
         </div>
       </div>
+
+        </div>
+      </div>
+
+      <!-- Advanced Search Form -->
+      <div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+          <x-svg.team class="w-5 h-5 text-blue-600" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+          </svg>
+          Advanced Search
+        </h2>
+        <div class="card-corporate card-gradient p-6">
+          <form action="{{ route('dashboard.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-6 items-end">
+            <!-- Employee Select -->
+            <div class="space-y-2">
+              <label for="employee" class="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                </svg>
+                Employee
+              </label>
+              <select id="employee" name="employee" class="w-full border border-gray-300 rounded-lg px-3 py-3 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 shadow-sm hover:border-blue-500 transition-colors">
+                <option disabled selected>Choose an employee</option>
+                @foreach ($employees as $employee)
+                  <option value="{{ $employee->id }}" @selected(request('employee') == $employee->id)>
+                    {{ $employee->name }}
+                  </option>
+                @endforeach
+              </select>
+            </div>
+
+            <!-- Start Date -->
+            <div class="space-y-2">
+              <label for="start_date" class="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                Start Date
+              </label>
+              <input type="date" id="start_date" name="start_date" min="{{ date('Y-m-d') }}" value="{{ old('start_date') }}" class="w-full border border-gray-300 rounded-lg px-3 py-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 shadow-sm hover:border-blue-500 transition-colors" />
+              @error('start_date')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
+            </div>
+
+            <!-- End Date -->
+            <div class="space-y-2">
+              <label for="end_date" class="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                End Date
+              </label>
+              <input type="date" id="end_date" name="end_date" min="{{ date('Y-m-d') }}" value="{{ old('end_date') }}" class="w-full border border-gray-300 rounded-lg px-3 py-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 shadow-sm hover:border-blue-500 transition-colors" />
+              @error('end_date')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
+            </div>
+
+            <!-- Search Button -->
+            <div class="space-y-2">
+  <label class="text-sm font-semibold text-transparent">Search</label>
+  <button type="submit" class="btn-corporate w-full h-[50px] gap-2 flex items-center justify-center">
+    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+    </svg>
+    <span class="text-sm font-medium">Advanced Search</span>
+  </button>
+</div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- Search Field -->
+      <div class="card-corporate card-gradient p-4">
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <input type="search" id="datatable-search-input" placeholder="Search employees, emails, or check-in times..." class="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" />
+        </div>
+      </div>
+
+     <!-- Table -->
+<div>
+  <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+    </svg>
+    Employee Check-ins
+  </h2>
+  <div class="table-modern">
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="table-header">
+          <tr>
+            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+                Full Name
+              </div>
+            </th>
+            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                Email
+              </div>
+            </th>
+            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Check-in Time
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-100">
+          @forelse ($checkins as $checkin)
+            @php
+              $checkinTime = \Carbon\Carbon::parse($checkin->created_at);
+            @endphp
+            <tr class="hover:bg-blue-50/30 transition-colors">
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="font-semibold text-gray-900">{{ $checkin->user->name }}</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-gray-600">{{ $checkin->user->email }}</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm text-gray-900 font-medium">
+                  {{ $checkinTime->format('d/m/Y H:i:s') }}
+                </div>
+              </td>
+            </tr>
+          @empty
+            <tr>
+              <td colspan="3" class="px-6 py-12 text-center">
+                <div class="flex flex-col items-center gap-3 text-gray-500">
+                  <svg class="w-12 h-12 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                  </svg>
+                  <p class="text-lg font-medium">No records found</p>
+                  <p class="text-sm">Try adjusting your search criteria</p>
+                </div>
+              </td>
+            </tr>
+          @endforelse
+        </tbody>
+      </table>
     </div>
+  </div>
+</div>
+
+
+    </div>
+  </div>
 </x-app-layout>

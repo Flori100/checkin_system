@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+
+button:focus,
+a:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
 .btn-corporate {
   @apply bg-gradient-to-r from-blue-600 to-blue-500 text-white hover:shadow-lg transform hover:-translate-y-0.5 font-semibold transition-all duration-200 rounded-lg px-6 py-3;
 }

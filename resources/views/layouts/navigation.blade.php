@@ -1,17 +1,15 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100 dark:bg-gray-800 dark:border-gray-700">
-    <!-- Primary Navigation Menu -->
+<nav x-data="{ open: false }" class="bg-white/80 backdrop-blur-md border-b border-gray-200/30 shadow-lg sticky top-0 z-50"> 
     <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
                 <!-- Logo -->
                 <div class="flex items-center shrink-0">
-                    <a href="{{ Auth::user()->checkIsHr() ? route('dashboard.index') : route('checkin.index') }}">
-                        <x-application-logo class="block w-auto text-gray-800 fill-current h-9 dark:text-gray-200" />
+                    <a href="{{ Auth::user()->checkIsHr() ? route('dashboard.index') : route('checkin.index') }}" class="transition-all duration-300 hover:scale-110 focus:scale-110 focus:outline-none">
+                        <x-application-logo class="block w-auto text-gray-800 fill-current h-9 drop-shadow-sm" />
                     </a>
                 </div>
                 
-                <!-- Navigation Links - Desktop -->
-                <div class="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex">
+                <div class="hidden space-x-5 sm:-my-px sm:ml-10 sm:flex">
                     @if(Auth::user()->checkIsHr())
                         <x-nav-link :href="route('dashboard.index')" :active="request()->routeIs('dashboard.index')">
                             {{ __('Dashboard') }}
@@ -57,48 +55,69 @@
                     @endif
                 </div>
             </div>
-
-            <!-- Settings Dropdown - Desktop -->
             <div class="hidden sm:flex sm:items-center sm:ml-6">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 text-sm font-medium leading-4 text-gray-500 transition duration-150 ease-in-out bg-white border border-transparent rounded-md dark:text-gray-400 dark:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none">
-                            <div>{{ Auth::user()->name }}</div>
-                            <div class="ml-1">
-                                <svg class="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
+                      <button
+                            class="group inline-flex items-center px-4 py-2.5 text-sm font-medium text-gray-700 bg-white/70 border border-gray-200/50 rounded-2xl shadow-lg hover:shadow-xl hover:bg-white transition-all duration-300 focus:outline-none focus:ring-0 focus:border-transparent focus:shadow-none backdrop-blur-sm"
+                        >
+                            <div class="relative">
+                               <img src="{{ Auth::user()->avatar ? Auth::user()->avatar : 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name) . '&background=3b82f6&color=fff' }}" 
+                                alt="User Avatar"
+                                class="w-9 h-9 rounded-full mr-3 border-2 border-white shadow-md">
+
                             </div>
+                            <span class="hidden md:inline font-semibold text-gray-800 group-hover:text-blue-600 transition-colors duration-300">
+                                {{ Auth::user()->name }}
+                            </span>
+                            <svg class="w-4 h-4 ml-2 text-gray-500 group-hover:text-blue-600 group-hover:rotate-180 transition-all duration-300"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
                         </button>
+
                     </x-slot>
 
                     <x-slot name="content">
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form> 
+                        <div class="p-2 bg-white/95 shadow-2xl rounded-2xl border border-gray-100/50 backdrop-blur-md animate-in slide-in-from-top-2 duration-200">
+                            <div class="px-4 py-3 border-b border-gray-100 rounded-t-xl bg-gradient-to-r from-blue-50 to-indigo-50">
+                                <p class="text-sm font-bold text-gray-900">{{ Auth::user()->name }}</p>
+                                <p class="text-xs text-gray-600">{{ Auth::user()->email }}</p>
+                            </div>
+
+                            <form method="POST" action="{{ route('logout') }}" class="mt-2">
+                                @csrf
+                                <x-dropdown-link :href="route('logout')" 
+                                    class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-xl m-1 transition-all duration-200 group" 
+                                    onclick="event.preventDefault(); this.closest('form').submit();">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 group-hover:scale-110 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 11-4 0v-1m4-8V7a2 2 0 10-4 0v1" />
+                                    </svg>
+                                    {{ __('Log Out') }}
+                                </x-dropdown-link>
+                            </form>
+                        </div>
                     </x-slot>
                 </x-dropdown>
             </div>
-
             <!-- Hamburger Button -->
             <div class="flex items-center -mr-2 sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 text-gray-400 transition duration-150 ease-in-out rounded-md dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-900 focus:text-gray-500 dark:focus:text-gray-400">
-                    <svg class="w-6 h-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                <button @click="open = ! open" class="inline-flex items-center justify-center p-2.5 text-gray-500 transition-all duration-300 ease-in-out rounded-xl hover:text-gray-700 hover:bg-gray-100/80 focus:outline-none focus:bg-gray-100 focus:text-gray-700 focus:ring-4 focus:ring-blue-500/20 backdrop-blur-sm">
+                    <svg class="w-6 h-6 transition-transform duration-300" :class="{ 'rotate-90': open }" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                        <path :class="{'opacity-0 scale-75': open, 'opacity-100 scale-100': ! open }" class="transition-all duration-300" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        <path :class="{'opacity-100 scale-100': open, 'opacity-0 scale-75': ! open }" class="transition-all duration-300" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Responsive Navigation Menu - Mobile -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <!-- HR Links -->
+    <!-- Responsive Navigation Menu -->
+    <div :class="{'max-h-96 opacity-100': open, 'max-h-0 opacity-0': ! open}" class="overflow-hidden transition-all duration-500 ease-in-out sm:hidden border-t border-gray-200/50 bg-white/90 backdrop-blur-md">
+        <div class="pt-2 pb-3 space-y-1 px-4">
             @if(Auth::user()->checkIsHr())
                 <x-responsive-nav-link :href="route('dashboard.index')" :active="request()->routeIs('dashboard.index')">
                     {{ __('Dashboard') }}
@@ -109,28 +128,24 @@
                 </x-responsive-nav-link>
             @endif
 
-            <!-- Worker/Manager Links -->
             @if(Auth::user()->checkIsWorker() || Auth::user()->checkIsManager())
                 <x-responsive-nav-link :href="route('checkin.index')" :active="request()->routeIs('checkin.index') || request()->routeIs('checkin.success')">
                     {{ __('Check In') }}
                 </x-responsive-nav-link>
             @endif
 
-            <!-- Request Leave Link (all except admin) -->
             @if(!Auth::user()->checkIsAdmin())
                 <x-responsive-nav-link :href="route('request-leaves.create')" :active="request()->routeIs('request-leaves.create')">
                     {{ __('Request Leave') }}
                 </x-responsive-nav-link>
             @endif
 
-            <!-- Leave Requests Link (HR/Manager) -->
             @if(Auth::user()->checkIsHr() || Auth::user()->checkIsManager())
                 <x-responsive-nav-link :href="route('request-leaves.index')" :active="request()->routeIs('request-leaves.index')">
                     {{ __('Leave Requests') }}
                 </x-responsive-nav-link>
             @endif
 
-            <!-- My Team Link (Manager) -->
             @if(Auth::user()->checkIsManager())
                 @php
                     $team = Auth::user()->team;
@@ -147,18 +162,22 @@
                 @endif
             @endif
         </div>
-
-        <!-- Responsive Settings Options - Mobile -->
-        <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
-            <div class="px-4">
-                <div class="text-base font-medium text-gray-800 dark:text-gray-200">{{ Auth::user()->name }}</div>
-                <div class="text-sm font-medium text-gray-500">{{ Auth::user()->email }}</div>
+        
+        <div class="pt-4 pb-4 border-t border-gray-200/50 bg-gradient-to-r from-gray-50/80 to-blue-50/80 backdrop-blur-sm">
+            <div class="px-4 py-2">
+                <div class="text-base font-bold text-gray-900">{{ Auth::user()->name }}</div>
+                <div class="text-sm text-gray-600">{{ Auth::user()->email }}</div>
             </div>
 
-            <div class="mt-3 space-y-1">
+            <div class="mt-3 px-4">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <x-responsive-nav-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">
+                    <x-responsive-nav-link :href="route('logout')" 
+                        class="flex items-center gap-3 w-full text-left px-4 py-3 text-base font-medium text-red-600 hover:text-red-700 hover:bg-red-50/80 focus:outline-none focus:text-red-700 focus:bg-red-50 transition-all duration-300 rounded-xl group" 
+                        onclick="event.preventDefault(); this.closest('form').submit();">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 group-hover:scale-110 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 11-4 0v-1m4-8V7a2 2 0 10-4 0v1" />
+                        </svg>
                         {{ __('Log Out') }}
                     </x-responsive-nav-link>
                 </form>

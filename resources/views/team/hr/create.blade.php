@@ -1,5 +1,4 @@
-<x-app-layout>
-    <!-- Main Content with matching gradient background -->
+<x-app-layout>  
     <div class="h-[80vh] bg-gradient-to-br from-gray-50 via-blue-50/20 to-gray-50 flex items-center justify-center">
         <div class="w-full max-w-lg px-4">
             <!-- Header Section -->

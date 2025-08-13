@@ -10,7 +10,6 @@
         </div>
       </div>
       <h2 class="mt-10 text-2xl font-semibold text-gray-800">Check-In Successful</h2>
-
       <p class="mt-2 text-sm text-gray-600">
         Logged for <span class="font-medium text-gray-800">{{ Auth::user()->name }}</span> at
         <span class="font-semibold text-blue-700">

@@ -11,7 +11,7 @@
                 @else
                     <div class="text-center py-12">
                         <x-svg.team class="w-24 h-24 mx-auto text-gray-300" />
-                        <p class="font-semibold text-gray-500">No team members available.</p>
+                        <p class="mt-3 text-gray-500">No team members available.</p>
                     </div>
                 @endif
             </x-team-table>

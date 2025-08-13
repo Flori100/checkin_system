@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="flex flex-col items-center min-h-screen mt-24">
-        <div class="w-5/6 space-y-4 bg-white rounded-lg shadow-md">
+        <div class="md:w-5/6 w-full space-y-4 bg-white rounded-lg shadow-md">
             <div class="flex justify-center pt-8">
                 <div>
                     @if($team)

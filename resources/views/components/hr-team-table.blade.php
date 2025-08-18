@@ -72,7 +72,7 @@
         </div>
 
         <div class="table-modern overflow-x-auto">
-            <table class="w-full min-w-[600px]">
+            <table class=" min-w-[600px] block">
                 <thead class="table-header">
                     <tr>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">

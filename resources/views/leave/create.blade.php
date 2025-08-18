@@ -93,7 +93,7 @@
               {{ $message }}
             </p>
           @enderror
-        </div>
+        </div> 
         @error('leave')
           <div class="p-4 bg-red-50 border border-red-200 rounded-xl">
             <p class="text-sm text-red-600 text-center flex items-center justify-center gap-2">

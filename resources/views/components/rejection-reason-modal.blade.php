@@ -5,7 +5,7 @@
     @click.self="showModal = false"
 >
     <div
-        class="relative w-full max-w-md p-6 bg-white rounded-2xl shadow-xl border border-gray-200/50 backdrop-blur-sm bg-gradient-to-br from-white to-gray-50/30"
+        class="relative w-full max-w-md  p-4 sm:p-6 bg-white rounded-2xl shadow-xl border border-gray-200/50 backdrop-blur-sm bg-gradient-to-br from-white to-gray-50/30"
         @click.away="showModal = false"
         x-transition
     >
@@ -34,17 +34,17 @@
                 required
             >
 
-            <div class="flex justify-end space-x-2">
+            <div class="flex flex-col sm:flex-row justify-end space-x-2">
                 <button
                     type="button"
                     @click="showModal = false"
-                    class="px-5 py-2 text-gray-700 text-sm bg-gray-200 rounded-lg hover:bg-gray-300 transition0"
+                    class="px-5 py-2 text-gray-700 text-sm bg-gray-200 rounded-lg hover:bg-gray-300 transition order-2 sm:order-1 sm:mt-0 mt-3"
                 >
                     Cancel
                 </button>
                 <button
                     type="submit"
-                    class="btn-corporate-red w-full sm:w-auto px-6 py-3 font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow transition-colors flex items-center justify-center gap-2"
+                    class="btn-corporate-red w-full sm:w-auto px-6 py-3 font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow transition-colors flex items-center justify-center gap-2 order-1 sm:order-2"
                 >
                     Confirm Reject
                 </button>

@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-white/80 backdrop-blur-md border-b border-gray-200/30 shadow-lg sticky top-0 z-50"> 
+<nav x-data="{ open: false }" class="bg-white backdrop-blur-md border-b border-gray-200/30 shadow-lg sm:sticky top-0 sm:z-50"> 
     <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
@@ -15,7 +15,7 @@
                             {{ __('Dashboard') }}
                         </x-nav-link>
 
-                        <x-nav-link :href="route('team.index')" :active="request()->routeIs('team.index')">
+                        <x-nav-link :href="route('team.index')" :active="request()->routeIs('team.*')">
                             {{ __('Teams') }}
                         </x-nav-link>
                     @endif

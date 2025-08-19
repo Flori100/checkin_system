@@ -14,7 +14,7 @@ class LeaveQueryService{
         $pending = LeaveRequest::fromTeamOf($user)
             ->where('manager_approved', false)
             ->where('status', LeaveStatus::Pending->value)
-            ->filter(request()->only(['range', 'name']))
+            ->filter(request()->only(['name']))
             ->get();
         
         $approved = LeaveRequest::fromTeamOf($user)
@@ -23,12 +23,12 @@ class LeaveQueryService{
                 $q->where('status', LeaveStatus::Pending->value)
                 ->orWhere('status', LeaveStatus::Approved->value);
             })
-            ->filter(request()->only(['range', 'name']))
+            ->filter(request()->only(['name']))
             ->get();
 
         $rejected = LeaveRequest::fromTeamOf($user)
             ->where('status', LeaveStatus::Rejected->value)
-            ->filter(request()->only(['range', 'name']))
+            ->filter(request()->only(['name']))
             ->get();
 
         return compact('pending', 'approved', 'rejected');
@@ -40,7 +40,7 @@ class LeaveQueryService{
             ->where('status', LeaveStatus::Pending->value)
             ->whereHas('user', fn($q) => 
                 $q->where('role', '!=', UserRole::HR->value))
-            ->filter(request()->only(['range', 'name']))
+            ->filter(request()->only(['name']))
             ->get();
 
         $approved = LeaveRequest::where(function ($query) {
@@ -52,7 +52,7 @@ class LeaveQueryService{
             })
             ->whereHas('user', fn($q) =>
                 $q->where('role', '!=', value: UserRole::HR->value))
-            ->filter(request()->only(['range', 'employee']))
+            ->filter(request()->only(['name']))
             ->get();
 
             
@@ -60,7 +60,7 @@ class LeaveQueryService{
             ->where('status', LeaveStatus::Rejected->value)
             ->whereHas('user', fn($q) => 
                 $q->where('role', '!=', UserRole::HR->value))
-            ->filter(request()->only(['range', 'name']))
+            ->filter(request()->only(['name']))
             ->get();
 
             return compact('pending', 'approved', 'rejected');

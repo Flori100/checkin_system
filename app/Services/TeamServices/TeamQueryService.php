@@ -42,7 +42,8 @@ class TeamQueryService{
             $currentLeave = $user->leaveRequests
                 ->filter(fn($leave) =>
                     $leave->status === 'approved' &&
-                    Carbon::parse($leave->start_date)->lessThanOrEqualTo($today)
+                    Carbon::parse($leave->start_date)->lessThanOrEqualTo($today) &&
+                    Carbon::parse($leave->end_date)->greaterThanOrEqualTo($today)
                 )
                 ->sortBy('start_date')
                 ->first();

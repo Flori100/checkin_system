@@ -5,36 +5,30 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Checkin;
 use App\Models\User;
+use App\UserRole;
 
 class DashboardController extends Controller
 {
-    public function index(){
-        $checkins = Checkin::with('user:id,name,email')
-            ->filter(request()->all())
-            ->orderByDesc('created_at')
-            ->get();
-
-        $employees = User::select('id', 'name')
-            ->get();
+    public function index(Request $request){
+        $checkins = $this->getFilteredCheckins($request);
+        $employees = $this->getEmployees();
 
         return view('dashboard.index', compact('checkins','employees'));
     }
 
     public function search(Request $request){
-        $employeeId = $request->input('employee');
-        $startDate = $request->input('starting_date');
-        $endDate = $request->input('ending_date');
+        return $this->index($request);
+    }
 
-        $checkins = Checkin::with('user')
-            ->when($employeeId, fn($q) => $q->where('user_id', $employeeId))
-            ->when($startDate, fn($q) => $q->whereDate('checkin_date', '>=', $startDate))
-            ->when($endDate, fn($q) => $q->whereDate('checkin_date', '<=', $endDate))
-            ->orderbyDesc('checkin_date')
+    private function getFilteredCheckins($request){
+        return Checkin::with('user:id,name,email')
+            ->filter($request->only(['range', 'employee', 'starting_date', 'ending_date']))
+            ->orderByDesc('created_at')
             ->get();
-        
-        $employees = User::select('id', 'name')
-            ->get();
-
-        return view('dashboard.index', compact('checkins','employees'));
+    }
+    
+    private function getEmployees()
+    {
+        return User::where('role', '!=', UserRole::Admin->value)->get();
     }
 }

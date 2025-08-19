@@ -37,7 +37,7 @@ class LeaveDayDeducted extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'email.leave_deducted',
+            view: 'email.leaveDeducted',
             with: [
                 'user' => $this->user
             ],

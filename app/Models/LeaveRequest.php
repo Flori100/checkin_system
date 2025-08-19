@@ -44,39 +44,19 @@ class LeaveRequest extends Model
     public function scopeFilter($query, $filters)
     {
         return $query
-            ->when($filters['employee'] ?? false, fn($q, $id) => 
-                $q->where('user_id', $id)
-            )
+            ->when($filters['name'] ?? false, function($q, $id){
+                $id = User::where('name', 'like', '%' . request('name') . '%')->value('id');
+                $q->where('user_id', $id);
+            })
             ->when($filters['range'] ?? false, function ($q, $range) {
                 if ($range === 'today') {
-                    $q->whereDate('updated_at', today());
-                } elseif ($range === 'yesterday') {
-                    $q->whereDate('updated_at', today()->subDay());
+                    $q->whereDate('created_at', today());
                 } elseif ($range === 'week') {
-                    $q->whereBetween('updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
+                    $q->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
                 } elseif ($range === 'month') {
-                    $q->whereBetween('updated_at', [now()->startOfMonth(), now()->endOfMonth()]);
+                    $q->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()]);
                 } elseif ($range === 'year') {
-                    $q->whereBetween('updated_at', [now()->startOfYear(), now()->endOfYear()]);
-                }
-            });
-    }
-
-    public function scopeFilterByStartDate($query, $filters)
-    {
-        return $query
-            ->when($filters['employee'] ?? false, fn($q, $id) => 
-                $q->where('user_id', $id)
-            )
-            ->when($filters['range'] ?? false, function ($q, $range) {
-                if ($range === 'today') {
-                    $q->whereDate('start_date', today());
-                } elseif ($range === 'week') {
-                    $q->whereBetween('start_date', [now()->startOfWeek(), now()->endOfWeek()]);
-                } elseif ($range === 'month') {
-                    $q->whereBetween('start', [now()->startOfMonth(), now()->endOfMonth()]);
-                } elseif ($range === 'year') {
-                    $q->whereBetween('start_date', [now()->startOfYear(), now()->endOfYear()]);
+                    $q->whereBetween('created_at', [now()->startOfYear(), now()->endOfYear()]);
                 }
             });
     }

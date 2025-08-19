@@ -14,10 +14,7 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 class CheckinsExport implements FromQuery, WithMapping, WithHeadings, WithStyles, ShouldAutoSize
 {
     public function __construct(
-        private ?string $yesterday,
-        private ?string $today,
-        private ?string $week,
-        private ?string $month,
+        private ?string $range,
         private ?string $employee,
         private ?string $starting_date,
         private ?string $ending_date
@@ -30,13 +27,10 @@ class CheckinsExport implements FromQuery, WithMapping, WithHeadings, WithStyles
 
     public function query(){
         return Checkin::filter([
-            'yesterday' => $this->yesterday,
-            'today' => $this->today,
-            'week' => $this->week,
-            'month' => $this->month,
+            'range' => $this->range,
             'employee' => $this->employee,
             'starting_date' => $this->starting_date,
-            'ending_date' => $this->ending_date
+            'ending_date' => $this->ending_date,
         ]);
     }
 

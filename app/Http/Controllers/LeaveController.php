@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\LeaveRequestRejected;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreLeaveRequest;
 use App\Http\Requests\RejectReasonRequest;
@@ -12,8 +13,11 @@ use App\Services\LeaveServices\StoreLeaveService;
 use App\Services\LeaveServices\RejectLeaveService;
 use App\Services\LeaveServices\LeaveQueryService;
 use App\Services\LeaveServices\LeaveFormService;
+use App\Services\LeaveServices\LeaveNotificationService;
 use App\Models\LeaveRequest;
-use App\LeaveStatus;
+use App\Models\User;
+use App\Mail\LeaveApproved;
+use Illuminate\Support\Facades\Mail;
 
 class LeaveController extends Controller
 {
@@ -21,7 +25,8 @@ class LeaveController extends Controller
                                 private StoreLeaveService $storeLeaveService,
                                 private RejectLeaveService $rejectLeaveService,
                                 private LeaveQueryService $leaveQueryService,
-                                private LeaveFormService $leaveFormService){
+                                private LeaveFormService $leaveFormService,
+                                private LeaveNotificationService $leaveNotificationService){
         //
     }
     /**
@@ -54,14 +59,12 @@ class LeaveController extends Controller
      */
     public function store(StoreLeaveRequest $request){
         if(Auth::user()->role !== UserRole::HR->value){
-            $this->storeLeaveService->storeLeaveRequest($request);
+            $leave = $this->storeLeaveService->storeLeaveRequest($request);
+            return redirect()->route('request.email', compact('leave'));
         }else{
              $this->storeLeaveService->applyHRLeave($request);
+             return redirect()->back()->with('success', 'Leave created!');
         }
-        
-
-        //after leave request created, an email will be sent to manager, hr and admin
-        return redirect()->route('request.email')->with('message', 'Leave request submitted!');
     }
 
     /**
@@ -70,21 +73,22 @@ class LeaveController extends Controller
     public function show()
     {
         $leaves = LeaveRequest::where('user_id', Auth::user()->id)
-                            ->filterByStartDate(request()->only('range'))
+                            ->filter(request()->only('range'))
+                            ->orderBy('created_at', 'desc')
                             ->get();
 
         return view('leave.show', compact('leaves'));
     }
 
     public function search(Request $request){
-        $query = LeaveRequest::query()->where('user_id', auth()->id());
+        $query = LeaveRequest::query()->where('user_id', Auth::user()->id);
 
-        if(request()->filled('starting_date')){
-            $query->where('start_date', '>=', $request->starting_date);
+        if(request()->filled('start_date')){
+            $query->where('start_date', '>=', $request->start_date);
         }
 
-        if ($request->filled('ending_date')) {
-            $query->whereDate('end_date', '<=', $request->ending_date);
+        if ($request->filled('end_date')) {
+            $query->where('end_date', '<=', $request->end_date);
         }
 
         $leaves = $query->get();
@@ -111,22 +115,29 @@ class LeaveController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($id)
     {
-        //
+        $leave = LeaveRequest::findOrFail($id);
+        $leave->delete();
+
+        return redirect()->back()->with('success', 'Leave deleted successfully!');
     }
 
     public function approve($id){
         $this->approveLeaveService->approveLeave($id);
-        //send email to user to notify them that the leave is approved
+        $leave = LeaveRequest::with('user')->findOrFail($id);
 
-        return redirect()->route('request-leaves.index')->with('message', 'Leave approved.');
+        $this->leaveNotificationService->sendApprovalNotification($leave);
+
+        return redirect()->route('request-leaves.index')->with('success', 'Leave approved.');
     }
 
     public function reject(RejectReasonRequest $request, $id){
-        $this->rejectLeaveService->rejectLeave($request, $id);
-        //notify the worker via email
+        $leave = $this->rejectLeaveService->rejectLeave($request, $id);
+        $leave->load('user');
 
-        return redirect()->route('request-leaves.index')->with('message', 'Leave rejected.');
+        $this->leaveNotificationService->sendRejectionNotification($leave);
+
+        return redirect()->route('request-leaves.index')->with('success', 'Leave rejected.');
     }
 }

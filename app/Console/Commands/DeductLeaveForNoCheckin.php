@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\LeaveStatus;
 use App\Models\User;
 use Illuminate\Console\Command;
 use App\UserRole;
@@ -32,10 +33,13 @@ class DeductLeaveForNoCheckin extends Command
     {
         $today = now()->toDateString();
 
-        $users = User::with(['checkins' => function($query) use ($today) {
-            $query->whereDate('created_at', $today);
-        }])->where('role', '!=',UserRole::Admin->value)
+        $users = User::with([
+            'checkins' => fn($query) => $query->whereDate('checkin_date', $today), 
+            'leaveRequests'
+            ])
+            ->whereNotIn('role', [UserRole::Admin->value, UserRole::HR->value])
             ->get();
+        
 
         if(now()->isWeekend()){
             return;
@@ -44,17 +48,29 @@ class DeductLeaveForNoCheckin extends Command
                 $hasCheckin = $user->checkins->isNotEmpty();
 
                 if(!$hasCheckin){
-                    if($user->leave_days_previous > 0){
-                        $user->leave_days_previous -= 1;
-                    }elseif($user->leave_days_current > 0){
-                        $user->leave_days_current -= 1;
-                    }
+                    $hasValidLeaveToday = $user->leaveRequests->contains(function ($leave) use ($today){
+                        return $leave->status === LeaveStatus::Approved->value &&
+                                $leave->start_date <= $today &&
+                                $leave->end_date >= $today;
+                    });
 
-                    Mail::to($user->email)->send(new LeaveDayDeducted($user));
-                    $user->save();
-                    Log::info('Deduced a leave day from ' . $user->name);
+                    if(!$hasValidLeaveToday){
+                        $this->deductDays($user);
+                    }
                 }
             }
         }
+    }
+
+    private function deductDays($user){
+        if($user->leave_days_previous > 0){
+            $user->leave_days_previous -= 1;
+        }else{
+            $user->leave_days_current -= 1;
+        }
+
+        Mail::to($user->email)->send(new LeaveDayDeducted($user));
+        $user->save();
+        Log::info('Deduced a leave day from ' . $user->name);
     }
 }

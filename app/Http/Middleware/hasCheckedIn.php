@@ -23,10 +23,10 @@ class hasCheckedIn
                                 ->whereDate('checkin_date', Carbon::today())
                                 ->exists();
 
-        if(!$hasCheckedIn){
-            return redirect()->route('checkin.index')->with('message', 'You have not checked in today.');
-
+        if($hasCheckedIn){
+            return $next($request);
         }
-        return $next($request);
+         
+        return redirect()->route('checkin.index');
     }
 }

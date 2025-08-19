@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\MemberIDRequest;
 use App\Http\Requests\StoreMemberRequest;
 use Illuminate\Http\Request;
-use App\Models\Team;
-use App\Models\User;
-use App\UserRole;
+use App\Services\TeamMemberService;
 
 class TeamMemberController extends Controller
 {
+    public function __construct(private TeamMemberService $teamMember){
+        //
+    }
     /**
      * Display a listing of the resource.
      */
@@ -32,36 +32,9 @@ class TeamMemberController extends Controller
      */
     public function store(StoreMemberRequest $request, $id)
     {
-        $team = Team::where('id', $id)->first();
-        if(!$team){
-            abort(404);
-        }
+        $this->teamMember->store($request, $id);
 
-        $userID = $request->validated('user_id');
-        $user = User::where('id', $userID)->first();
-        if(!$user){
-            abort(404, 'User not found');
-        }
-        if($user->team_id === NULL){
-            $user->team_id = $id;
-        }
-
-        $prevManager = User::where('team_id', $id)
-                            ->where('role', UserRole::Manager->value)
-                            ->first();
-        
-        if($user->role === UserRole::Manager->value){
-            $team->manager_id = $userID;
-            if($prevManager){
-                    $prevManager->team_id = NULL;
-                $prevManager->save();
-            }
-        }
-
-        $user->save();
-        $team->save();
-
-        return redirect()->route('team.show', $id)->with('message', 'User assigned to this team successfully!');
+        return redirect()->route('team.show', $id)->with('success', 'User assigned to this team successfully!');
     }
 
     /**
@@ -93,23 +66,8 @@ class TeamMemberController extends Controller
      */
     public function destroy($id, $user)
     {
-        $team = Team::where('id', $id)->first();
-        if(!$team){
-            abort(404, 'No such team exists!');
-        }
+        $this->teamMember->destroy($id, $user);
 
-        $user = User::where('id', $user)->first();
-
-        if(!$user){
-            abort(404, 'User does not exists!');
-        }
-
-        if($user->team_id !== NULL){
-            $user->team_id = NULL;
-        }
-
-        $user->save();
-
-        return redirect()->route('team.show', $id)->with('message', 'User assigned to this team successfully!');
+        return redirect()->route('team.show', $id)->with('success', 'User removed from this team successfully!');
     }
 }

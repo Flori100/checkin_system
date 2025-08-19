@@ -14,12 +14,10 @@ class LeaveRequestMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $leave;
-
     /**
      * Create a new message instance.
      */
-    public function __construct()
+    public function __construct(public $leave, public $recipient)
     {
         //
     }
@@ -40,7 +38,11 @@ class LeaveRequestMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'email.request-leave',
+            view: 'email.requestLeave',
+            with: [
+                'leave' => $this->leave,
+                'recipientName' => $this->recipient
+            ]
         );
     }
 

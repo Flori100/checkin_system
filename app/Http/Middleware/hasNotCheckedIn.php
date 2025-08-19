@@ -26,7 +26,7 @@ class hasNotCheckedIn
         if(!$hasCheckedIn){
             return $next($request);
         }
-
-        return redirect()->route('checkin.success')->with('error', 'You have already checked in today.');
+        
+        return redirect()->route('checkin.success');
     }
 }

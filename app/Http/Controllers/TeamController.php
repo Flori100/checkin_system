@@ -11,12 +11,14 @@ use Illuminate\Support\Facades\Auth;
 use App\UserRole;
 use App\Services\UserService;
 use Illuminate\Support\Facades\Log;
+use App\Services\TeamService;
 
 class TeamController extends Controller
 {
     public function __construct(private TeamQueryService $teamQueryService,
                                 private SearchTeamService $searchTeamService,
-                                private UserService $userService){
+                                private UserService $userService,
+                                private TeamService $teamService){
         //
     }
     /**
@@ -25,7 +27,7 @@ class TeamController extends Controller
     public function index()
     {
         if(Auth::user()->role === UserRole::HR->value){
-            $teams = Team::all();
+            $teams = Team::withcount('members')->get();
             return view('team.hr.index', compact('teams'));
         }
     }
@@ -44,9 +46,9 @@ class TeamController extends Controller
     public function store(StoreTeamRequest $request)
     {
         $team = new Team();
-        $team->name = $request->validated('name');;
+        $team->name = $request->validated('name');
         $team->save();
-        return redirect()->route('team.index')->with('message', 'Team stored successfully!');
+        return redirect()->route('team.index')->with('success', 'Team stored successfully!');
     }
 
     /**
@@ -138,22 +140,7 @@ class TeamController extends Controller
      */
     public function destroy($id)
     {
-        $team = Team::where('id', $id)->first();
-        if($team->manager){
-            $team->manager->team_id = NULL;
-            $team->manager->save();
-        }
-
-        foreach($team->members as $member){
-            $member->team_id = NULL;
-            $member->save();
-        }
-
-        if(!$team){
-            abort(404, 'Team does not exist!');
-        }
-
-        $team->delete();
-        return redirect()->route('team.index')->with('message', 'Team deleted successfully!');
+        $this->teamService->destroy($id);
+        return redirect()->route('team.index')->with('success', 'Team deleted successfully!');
     }
 }

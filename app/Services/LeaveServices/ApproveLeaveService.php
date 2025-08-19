@@ -23,7 +23,6 @@ class ApproveLeaveService{
         $leaveReq = LeaveRequest::with('user')->where('id',$id)->first();
         
         //marrim userin qe ka kerkuar lejen
-        /** @var \App\Models\User $user */
         $user = $leaveReq->user;
 
         $start = Carbon::parse($leaveReq->start_date);
@@ -42,25 +41,6 @@ class ApproveLeaveService{
         }
 
         $this->applyApproval($leaveReq);
-
-        // if((
-        //     $user->role === UserRole::Worker->value &&
-        //     $leaveReq->manager_approved &&
-        //     $leaveReq->hr_approved
-        //     ) || 
-        //     (
-        //     $user->role === UserRole::Manager->value &&
-        //     $leaveReq->hr_approved
-        //     ) ||
-        //     (
-        //     $user->team_id === null && 
-        //     $leaveReq->hr_approved
-        //     )
-        // ){
-        //     $log = $this->logInitialApproval($user, $leaveReq);
-        // }else{
-        //     return;
-        // }
         
         //kontrollojm nese leja eshte pranuar nga menaxheri dhe hr ose vetem nga hr nqs menaxheri ka kerkuar lejen
         if($user->team_id === null && $leaveReq->hr_approved || 

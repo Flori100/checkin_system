@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('checkins', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained();
+            $table->foreignId('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->date('checkin_date');
             $table->time('checkin_time');
             $table->time('checkout_time')->nullable();
